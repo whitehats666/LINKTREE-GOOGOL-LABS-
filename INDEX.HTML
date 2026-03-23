@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Googol Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #FF1744;
+    --crimson2: #FF4060;
+    --crimson3: #FF6080;
+    --dark: #1a0008;
+    --gold: #FFD166;
+    --white: #FFF5F7;
+    --glow1: rgba(255,23,68,0.9);
+    --glow2: rgba(255,64,96,0.6);
+    --glow3: rgba(255,23,68,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    overflow: hidden;
+    background: #1a0008;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--white);
+    cursor: none;
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .bg-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,23,68,0.22) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 20% 70%, rgba(255,80,120,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 35% 25% at 80% 20%, rgba(200,0,40,0.18) 0%, transparent 60%);
+  }
+
+  .page {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 36px 16px 80px;
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 400px;
+    pointer-events: none;
+  }
+
+  .profile {
+    text-align: center;
+    margin-bottom: 28px;
+    animation: fadeDown 0.9s cubic-bezier(.23,1,.32,1) both;
+  }
+
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .logo-halo {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,23,68,0.35) 0%, transparent 70%);
+    animation: halopulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes halopulse {
+    0%,100% { transform:scale(1); opacity:0.8; }
+    50%      { transform:scale(1.15); opacity:1; }
+  }
+
+  .logo-ring {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 40% 35%, #4a0015, #1a0008);
+    border: 2px solid var(--crimson);
+    box-shadow:
+      0 0 20px var(--glow1),
+      0 0 50px var(--glow2),
+      inset 0 0 20px rgba(255,23,68,0.15);
+    animation: logopulse 3s ease-in-out infinite;
+  }
+
+  @keyframes logopulse {
+    0%,100% { box-shadow:0 0 20px var(--glow1),0 0 50px var(--glow2),inset 0 0 20px rgba(255,23,68,0.15); }
+    50%      { box-shadow:0 0 35px var(--glow1),0 0 80px var(--glow2),0 0 120px rgba(255,23,68,0.2),inset 0 0 30px rgba(255,23,68,0.25); }
+  }
+
+  .logo-ring::before {
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:1.5px dashed rgba(255,23,68,0.5);
+    animation:spin 8s linear infinite;
+  }
+  .logo-ring::after {
+    content:'';
+    position:absolute;
+    inset:-12px;
+    border-radius:50%;
+    border:1px dashed rgba(255,100,130,0.25);
+    animation:spin 14s linear infinite reverse;
+  }
+
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .logo-inner {
+    font-family:'Orbitron',monospace;
+    font-size:18px;
+    font-weight:900;
+    letter-spacing:2px;
+    color:var(--white);
+    text-shadow:0 0 20px var(--crimson),0 0 40px var(--glow2);
+    position:relative;
+    z-index:1;
+  }
+
+  .pulse-ring {
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:1.5px solid var(--crimson);
+    opacity:0;
+    animation:ringpulse 3s ease-out infinite;
+  }
+  .pulse-ring:nth-child(2){animation-delay:1s;}
+  .pulse-ring:nth-child(3){animation-delay:2s;}
+
+  @keyframes ringpulse {
+    0%   { transform:scale(1);   opacity:0.8; }
+    100% { transform:scale(2.2); opacity:0; }
+  }
+
+  .company-name {
+    font-family:'Orbitron',monospace;
+    font-size:1.75rem;
+    font-weight:900;
+    letter-spacing:4px;
+    color:var(--white);
+    text-shadow:
+      0 0 20px var(--crimson),
+      0 0 50px var(--glow2),
+      0 0 100px rgba(255,23,68,0.3);
+    animation:textflicker 5s ease-in-out infinite;
+  }
+  .company-name span { color:var(--crimson); }
+
+  @keyframes textflicker {
+    0%,94%,98%,100%{opacity:1;}
+    96%{opacity:0.85;}
+    97%{opacity:1;}
+  }
+
+  .tagline {
+    font-size:0.68rem;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-top:8px;
+    opacity:0.9;
+    text-shadow:0 0 12px rgba(255,209,102,0.5);
+  }
+
+  .divider {
+    width:100px;
+    height:1.5px;
+    background:linear-gradient(90deg,transparent,var(--crimson),var(--crimson2),var(--crimson),transparent);
+    margin:18px auto;
+    box-shadow:0 0 10px var(--crimson),0 0 20px var(--glow2);
+  }
+
+  /* ── Links ── */
+  .links {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    pointer-events:all;
+  }
+
+  .link-btn {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 20px;
+    border-radius:6px;
+    text-decoration:none;
+    color:var(--white);
+    font-size:0.82rem;
+    font-weight:500;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    position:relative;
+    overflow:hidden;
+    cursor:none;
+    animation:fadeUp 0.7s cubic-bezier(.23,1,.32,1) both;
+    background:rgba(40,0,15,0.65);
+    border:1px solid rgba(255,23,68,0.45);
+    box-shadow:
+      0 0 12px rgba(255,23,68,0.25),
+      inset 0 0 20px rgba(255,23,68,0.05);
+    transition:all 0.35s cubic-bezier(0.23,1,0.32,1);
+    backdrop-filter:blur(10px);
+  }
+
+  .link-btn .bar {
+    position:absolute;
+    left:0;top:0;bottom:0;
+    width:3px;
+    background:linear-gradient(180deg,var(--gold),var(--crimson),var(--crimson2));
+    box-shadow:0 0 8px var(--crimson),0 0 20px var(--glow2);
+    border-radius:0 2px 2px 0;
+    transition:box-shadow 0.3s;
+  }
+
+  .link-btn:hover {
+    border-color:var(--crimson2);
+    transform:translateX(6px) scale(1.02);
+    background:rgba(80,0,25,0.8);
+    box-shadow:
+      0 0 25px var(--glow1),
+      0 0 55px var(--glow2),
+      0 0 90px var(--glow3),
+      -6px 0 35px rgba(255,23,68,0.5),
+      inset 0 0 30px rgba(255,23,68,0.12);
+  }
+
+  .link-btn:hover .bar {
+    box-shadow:0 0 15px var(--crimson),0 0 40px var(--glow2),0 0 60px rgba(255,23,68,0.4);
+  }
+
+  .link-btn::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(110deg,rgba(255,23,68,0.18) 0%,rgba(255,64,96,0.28) 50%,rgba(255,23,68,0.1) 100%);
+    opacity:0;
+    transition:opacity 0.35s ease;
+  }
+  .link-btn:hover::before { opacity:1; }
+
+  .link-btn::after {
+    content:'';
+    position:absolute;
+    top:0;left:-120%;
+    width:60%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.13),transparent);
+    transform:skewX(-15deg);
+    transition:left 0.55s ease;
+  }
+  .link-btn:hover::after { left:160%; }
+
+  .link-icon {
+    width:26px;height:26px;
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;z-index:1;
+    transition:transform 0.3s ease,filter 0.3s ease;
+  }
+  .link-btn:hover .link-icon {
+    transform:scale(1.25) rotate(-5deg);
+    filter:drop-shadow(0 0 8px var(--crimson));
+  }
+  .link-icon svg { width:20px;height:20px; }
+
+  .link-label { position:relative;z-index:1;flex:1; }
+
+  .link-arrow {
+    position:relative;z-index:1;
+    font-size:0.8rem;
+    opacity:0;
+    transform:translateX(-8px);
+    transition:all 0.3s ease;
+    color:var(--gold);
+    text-shadow:0 0 10px var(--gold);
+  }
+  .link-btn:hover .link-arrow { opacity:1;transform:translateX(0); }
+
+  .link-btn:nth-child(1){animation-delay:.1s}
+  .link-btn:nth-child(2){animation-delay:.17s}
+  .link-btn:nth-child(3){animation-delay:.24s}
+  .link-btn:nth-child(4){animation-delay:.31s}
+  .link-btn:nth-child(5){animation-delay:.38s}
+  .link-btn:nth-child(6){animation-delay:.45s}
+  .link-btn:nth-child(7){animation-delay:.52s}
+
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-24px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+  .footer {
+    text-align:center;
+    margin-top:32px;
+    font-family:'Orbitron',monospace;
+    font-size:0.52rem;
+    letter-spacing:4px;
+    color:rgba(255,23,68,0.4);
+    text-shadow:0 0 8px rgba(255,23,68,0.3);
+    animation:fadeUp 1s ease 0.8s both;
+  }
+
+  #cursor {
+    position:fixed;
+    width:10px;height:10px;
+    border-radius:50%;
+    background:var(--crimson);
+    pointer-events:none;
+    z-index:9999;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 10px var(--crimson),0 0 25px var(--glow2),0 0 50px var(--glow3);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="bg-glow"></div>
+<div id="cursor"></div>
+
+<div class="page">
+  <div class="container">
+
+    <div class="profile">
+      <div class="logo-wrap">
+        <div class="logo-halo"></div>
+        <div class="logo-ring">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring"></div>
+          <div class="logo-inner">GL</div>
+        </div>
+      </div>
+      <div class="company-name">GOOGOL <span>LABS</span></div>
+      <div class="tagline">Innovation &nbsp;·&nbsp; Technology &nbsp;·&nbsp; Future</div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="links">
+
+      <a class="link-btn" href="https://wa.me/YOURNUMBER" target="_blank">
+        <div class="bar"></div>
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" fill="#25D366"/>
+            <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.122 1.531 5.854L0 24l6.335-1.524A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.854 0-3.587-.494-5.088-1.355L2.5 21.5l.883-4.298A9.972 9.972 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" fill="#25D366"/>
+          </svg>
+        </div>
+        <div class="link-label">WhatsApp</div>
+        <div class="link-arrow">→</div>
+      </a>
+
+      <a class="link-btn" href="https://www.instagram.com/reel/DVqvnD3kXL2/?igsh=MTdqYjAxamNpNXUzbA==" target="_blank">
+        <div class="bar"></div>
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="ig" x1="0" y1="24" x2="24" y2="0">
+                <stop offset="0%" stop-color="#f09433"/>
+                <stop offset="50%" stop-color="#dc2743"/>
+                <stop offset="100%" stop-color="#bc1888"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="20" height="20" rx="5" stroke="url(#ig)" stroke-width="2" fill="none"/>
+            <circle cx="12" cy="12" r="4" stroke="url(#ig)" stroke-width="2" fill="none"/>
+            <circle cx="17.5" cy="6.5" r="1.2" fill="url(#ig)"/>
+          </svg>
+        </div>
+        <div class="link-label">Instagram</div>
+        <div class="link-arrow">→</div>
+      </a>
+
+      <a class="link-btn" href="https://www.linkedin.com/in/googol-labs-1781703b9?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank">
+        <div class="bar"></div>
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24" fill="#0A66C2">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+        </div>
+        <div class="link-label">LinkedIn</div>
+        <div class="link-arrow">→</div>
+      </a>
+
+      <a class="link-btn" href="https://www.facebook.com/profile.php?id=61576850453775" target="_blank">
+        <div class="bar"></div>
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24" fill="#1877F2">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+        </div>
+        <div class="link-label">Facebook</div>
+        <div class="link-arrow">→</div>
+      </a>
+
+      <a class="link-btn" href="https://twitter.com/YOURHANDLE" target="_blank">
+        <div class="bar"></div>
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24" fill="#FFF5F7">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.842L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </div>
+        <div class="link-label">Twitter / X</div>
+        <div class="link-arrow">→</div>
+      </a>
+
+      <a class="link-btn" href="https://medium.com/@googollabs.in" target="_blank">
+        <div class="bar"></div>
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24" fill="#FFF5F7">
+            <path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/>
+          </svg>
+        </div>
+        <div class="link-label">Medium</div>
+        <div class="link-arrow">→</div>
+      </a>
+
+      <a class="link-btn" href="https://qr.ae/pF7aEV" target="_blank">
+        <div class="bar"></div>
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24" fill="#FF4444">
+            <path d="M12.207 0C5.968 0 1 5.014 1 11.209c0 6.197 4.968 11.211 11.207 11.211 1.622 0 3.16-.346 4.544-.965.24.415.499.82.793 1.179l.034.041c.798.999 1.895 1.625 3.099 1.808l.156.016h1.177l.163-.033c.237-.047.347-.27.22-.476l-.027-.044c-.563-.89-1.044-1.878-1.359-2.834C22.37 19.46 23 17.425 23 11.21 23 5.014 18.447 0 12.207 0zm3.357 18.97c-.424-.798-.923-1.51-1.443-2.04a4.985 4.985 0 00-.707-.612c-.449-.312-1.005-.433-1.533-.303-.495.125-.894.44-1.05.908-.165.497-.027.995.266 1.337.358.422.952.602 1.53.543.197-.02.393-.066.578-.138.346.435.637.938.87 1.464a9.127 9.127 0 01-2.065.237c-5.056 0-9.16-4.068-9.16-9.156 0-5.09 4.104-9.159 9.16-9.159 5.057 0 9.159 4.068 9.159 9.159 0 4.42-3.125 8.113-7.288 9.016.083-.421.101-.778.136-.848-.15.16-.303.306-.453.592z"/>
+          </svg>
+        </div>
+        <div class="link-label">Quora</div>
+        <div class="link-arrow">→</div>
+      </a>
+
+    </div>
+
+    <div class="footer">© GOOGOL LABS &nbsp;·&nbsp; ALL SYSTEMS OPERATIONAL</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const { sin, cos, PI, hypot, min, max } = Math;
+let w, h;
+
+const cursorEl = document.getElementById('cursor');
+document.addEventListener('pointermove', e => {
+  cursorEl.style.left = e.clientX + 'px';
+  cursorEl.style.top  = e.clientY + 'px';
+});
+
+function rnd(x=1,dx=0){ return Math.random()*x+dx; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function pt(x,y){ return {x,y}; }
+function many(n,f){ return [...Array(n)].map((_,i)=>f(i)); }
+
+function noise(x,y,t=101){
+  let w0=sin(0.3*x+1.4*t+2.0+2.5*sin(0.4*y+-1.3*t+1.0));
+  let w1=sin(0.2*y+1.5*t+2.8+2.3*sin(0.5*x+-1.2*t+0.5));
+  return w0+w1;
+}
+
+function drawCircle(x,y,r){
+  ctx.beginPath();
+  ctx.ellipse(x,y,r,r,0,0,PI*2);
+  ctx.fill();
+}
+
+function drawLine(x0,y0,x1,y1){
+  ctx.beginPath();
+  ctx.moveTo(x0,y0);
+  many(80,(i)=>{
+    i=(i+1)/80;
+    let x=lerp(x0,x1,i),y=lerp(y0,y1,i);
+    let k=noise(x/5+x0,y/5+y0)*2;
+    ctx.lineTo(x+k,y+k);
+  });
+  ctx.stroke();
+}
+
+function spawn(){
+  const pts=many(333,()=>({x:rnd(innerWidth),y:rnd(innerHeight),len:0,r:0}));
+  const pts2=many(9,(i)=>({x:cos((i/9)*PI*2),y:sin((i/9)*PI*2)}));
+  let seed=rnd(100);
+  let tx=rnd(innerWidth),ty=rnd(innerHeight);
+  let x=rnd(innerWidth),y=rnd(innerHeight);
+  let kx=rnd(0.5,0.5),ky=rnd(0.5,0.5);
+  let walkRadius=pt(rnd(50,50),rnd(50,50));
+  let r=innerWidth/rnd(100,150);
+
+  function paintPt(pt){
+    pts2.forEach((pt2)=>{
+      if(!pt.len) return;
+      drawLine(
+        lerp(x+pt2.x*r,pt.x,pt.len*pt.len),
+        lerp(y+pt2.y*r,pt.y,pt.len*pt.len),
+        x+pt2.x*r,y+pt2.y*r
+      );
+    });
+    drawCircle(pt.x,pt.y,pt.r);
+  }
+
+  return {
+    follow(fx,fy){ tx=fx; ty=fy; },
+    tick(t){
+      const smx=cos(t*kx+seed)*walkRadius.x;
+      const smy=sin(t*ky+seed)*walkRadius.y;
+      let fx=tx+smx,fy=ty+smy;
+      x+=min(innerWidth/100,(fx-x)/10);
+      y+=min(innerWidth/100,(fy-y)/10);
+      let i=0;
+      pts.forEach((pt)=>{
+        const dx=pt.x-x,dy=pt.y-y;
+        const len=hypot(dx,dy);
+        let rr=min(2,innerWidth/len/5);
+        const increasing=len<innerWidth/10&&(i++)<8;
+        let dir=increasing?0.1:-0.1;
+        if(increasing) rr*=1.5;
+        pt.r=rr;
+        pt.len=max(0,min(pt.len+dir,1));
+        paintPt(pt);
+      });
+    }
+  };
+}
+
+const spiders=many(2,()=>spawn());
+
+addEventListener('pointermove',(e)=>{
+  spiders.forEach(s=>s.follow(e.clientX,e.clientY));
+});
+
+requestAnimationFrame(function anim(t){
+  if(w!==innerWidth)  w=canvas.width=innerWidth;
+  if(h!==innerHeight) h=canvas.height=innerHeight;
+
+  // Brighter, more vivid fade so web threads glow longer
+  ctx.fillStyle='rgba(26,0,8,0.10)';
+  ctx.fillRect(0,0,w,h);
+
+  t/=1000;
+
+  // Spider 1 — blazing crimson
+  ctx.strokeStyle='rgba(255,40,70,0.75)';
+  ctx.fillStyle  ='rgba(255,60,90,0.95)';
+  ctx.lineWidth  =1.2;
+  spiders[0].tick(t);
+
+  // Spider 2 — hot pink accent
+  ctx.strokeStyle='rgba(255,120,150,0.5)';
+  ctx.fillStyle  ='rgba(255,160,190,0.8)';
+  ctx.lineWidth  =0.7;
+  spiders[1].tick(t);
+
+  requestAnimationFrame(anim);
+});
+</script>
+</body>
+</html>
